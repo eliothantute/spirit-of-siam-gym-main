@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Shop theme (shop, product, cart and checkout pages only — the gym homepage
+   has its own root layout and stylesheet in (home)/). Light "store" look:
+   white paper, near-black ink, Thai red for limited editions and alerts. */
+@theme {
+  --color-paper: #ffffff;
+  --color-paper-2: #f5f5f3; /* product image wells, info cards */
+  --color-paper-3: #ebebe8; /* hover / pressed surfaces */
+  --color-line: #e2e2df; /* hairline borders */
+  --color-line-strong: #c9c9c5;
+  --color-ink: #0b0b0b;
+  --color-ink-2: #2a2a2a;
+  --color-muted: #6e6e6a; /* secondary text, AA on white */
+  --color-red: #c1121f; /* limited edition, badges, cart count */
+  --color-red-dark: #9b0e18;
+  --color-green: #0d6203; /* success states */
+
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-anton), var(--font-barlow-condensed), sans-serif;
+  --font-cond: var(--font-barlow-condensed), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px; /* anchor links land below the fixed header */
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+@layer components {
+  /* Section heading: tall condensed caps, as in the mockup ("LIMITED EDITION") */
+  .section-title {
+    @apply font-display text-[clamp(26px,4vw,38px)] uppercase leading-none tracking-[0.01em];
+  }
+  /* Small caps label: card meta, nav, filter pills */
+  .label {
+    @apply font-cond text-[11px] font-semibold uppercase tracking-[0.14em];
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center bg-ink px-8 py-4 font-cond text-sm font-bold uppercase tracking-[0.14em] text-paper transition-colors hover:bg-ink-2 disabled:cursor-not-allowed disabled:bg-line-strong;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center border border-ink px-8 py-4 font-cond text-sm font-bold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-ink hover:text-paper;
+  }
+}
