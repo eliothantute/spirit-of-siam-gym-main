@@ -510,13 +510,16 @@ footer { background: var(--black); border-top: 1px solid rgba(196,154,0,0.1); pa
 @media (max-width:900px){ .sp-grid { grid-template-columns:repeat(2,1fr); gap:18px; } }
 @media (max-width:600px){ .sp-grid { grid-template-columns:1fr; } .sp-ship { gap:8px 18px; } }
 
-/* ── GLOVE CURSOR ── links and buttons show the red glove (mouse only);
-   a click throws a punch with a burst (see GLOVE PUNCH in the script) */
+/* ── GLOVE CURSOR ── the red glove is the cursor everywhere on the page (mouse only);
+   every click throws a punch with a burst (see GLOVE PUNCH in the script) */
 @media (hover: hover) and (pointer: fine) {
-  :is(a[href], button:not(:disabled), [role="button"], [onclick], .gitem:not(.blank), .faq-q, .promo-slide[data-href]):not(.soon),
-  :is(a[href], button:not(:disabled), [role="button"], [onclick], .gitem:not(.blank), .faq-q, .promo-slide[data-href]):not(.soon) * {
-    cursor: url(/images/cursor/glove-40.png) 1 12, pointer !important;
-    cursor: -webkit-image-set(url(/images/cursor/glove-40.png) 1x, url(/images/cursor/glove-80.png) 2x) 1 12, pointer !important;
+  html, html * {
+    cursor: url(/images/cursor/glove-40.png) 1 12, auto !important;
+    cursor: -webkit-image-set(url(/images/cursor/glove-40.png) 1x, url(/images/cursor/glove-80.png) 2x) 1 12, auto !important;
+  }
+  /* typing fields keep the text cursor so you can see where you type */
+  :is(input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, [contenteditable="true"]) {
+    cursor: text !important;
   }
   html.punching, html.punching * { cursor: none !important; }
 }

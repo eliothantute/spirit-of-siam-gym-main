@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function ProductPage({ params }: Props) {
   return (
     <section className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">
-      <Link href="/shop" className="label mb-6 inline-block text-muted hover:text-ink">
+      <Link href="/shop" className="label -my-3 mb-3 inline-block py-3 text-muted hover:text-ink">
         ← Back to shop
       </Link>
       <Suspense fallback={<ProductSkeleton />}>

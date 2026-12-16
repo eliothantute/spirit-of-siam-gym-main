@@ -24,8 +24,10 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
-  /** Price in Thai Baht (whole THB). Sent to Stripe as satangs: Math.round(priceThb * 100). 0 = no price yet (must be comingSoon). */
+  /** Price in Thai Baht (whole THB). THE amount charged: sent to Stripe as satangs, Math.round(priceThb * 100). 0 = no price yet (must be comingSoon). */
   priceThb: number;
+  /** Display price in US dollars (what the site shows). Fixed, ≈ priceThb / THB_PER_USD rounded to .99. Never charged. */
+  priceUsd: number;
   /** Packed weight in grams, used to compute shipping from the parcel's total weight. */
   weightG: number;
   category: ProductCategory;
@@ -83,6 +85,7 @@ export const products: Product[] = [
     slug: "black-and-green-shirt-limited-edition",
     name: "Black and Green T-Shirt (Limited Edition)",
     priceThb: 850,
+    priceUsd: 25.99,
     weightG: SHIRT_WEIGHT_G,
     category: "shirt",
     description:
@@ -98,6 +101,7 @@ export const products: Product[] = [
     slug: "black-and-red-shirt",
     name: "Black and Red T-Shirt",
     priceThb: 680,
+    priceUsd: 20.99,
     weightG: SHIRT_WEIGHT_G,
     category: "shirt",
     description: "Design featuring the Spirit of Siam identity and the iconic “The Art of 8 Weapons”",
@@ -110,6 +114,7 @@ export const products: Product[] = [
     slug: "spirit-black-shirt",
     name: "Spirit Black T-Shirt",
     priceThb: 680,
+    priceUsd: 20.99,
     weightG: SHIRT_WEIGHT_G,
     category: "shirt",
     description: "A clean and versatile design suitable for training and casual wear",
@@ -123,6 +128,7 @@ export const products: Product[] = [
     slug: "varsity-jacket",
     name: "Varsity Jacket",
     priceThb: 2210,
+    priceUsd: 67.99,
     weightG: JACKET_WEIGHT_G,
     category: "jacket",
     description:
@@ -137,6 +143,7 @@ export const products: Product[] = [
     slug: "casual-red-shirt",
     name: "Casual Red T-Shirt",
     priceThb: 680,
+    priceUsd: 20.99,
     weightG: SHIRT_WEIGHT_G,
     category: "shirt",
     description: "Perfect for everyday wearing with the identity and style of our gym.",
@@ -149,6 +156,7 @@ export const products: Product[] = [
     slug: "casual-black-shirt",
     name: "Casual Black T-Shirt",
     priceThb: 680,
+    priceUsd: 20.99,
     weightG: SHIRT_WEIGHT_G,
     category: "shirt",
     description:
@@ -162,6 +170,7 @@ export const products: Product[] = [
     slug: "spirit-cotton-shirt",
     name: "Spirit Cotton T-Shirt",
     priceThb: 680, // given as US$20.99 ≈ 680 THB; same as the mockup
+    priceUsd: 20.99,
     weightG: SHIRT_WEIGHT_G,
     category: "shirt",
     description:
@@ -175,6 +184,7 @@ export const products: Product[] = [
     slug: "red-and-white-muay-thai-short",
     name: "Red and White Muay Thai Short",
     priceThb: 1700,
+    priceUsd: 51.99,
     weightG: SHORTS_WEIGHT_G,
     category: "shorts",
     description:
@@ -188,6 +198,7 @@ export const products: Product[] = [
     slug: "black-and-green-muay-thai-short",
     name: "Black and Green Muay Thai Short",
     priceThb: 1700,
+    priceUsd: 51.99,
     weightG: SHORTS_WEIGHT_G,
     category: "shorts",
     description:
@@ -203,6 +214,7 @@ export const products: Product[] = [
     slug: "blue-and-white-muay-thai-short",
     name: "Blue and White Muay Thai Short",
     priceThb: 1700,
+    priceUsd: 51.99,
     weightG: SHORTS_WEIGHT_G,
     category: "shorts",
     description:
@@ -246,7 +258,15 @@ export function getProductBySlug(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug);
 }
 
-/** "2,210 THB" — the shop's display format (mockup). */
+/** Reference rate used to set the USD display prices (US$20.99 = 680 THB). Display only. */
+export const THB_PER_USD = 32.4;
+
+/** "$20.99" — prices are SHOWN in US dollars on the site. */
+export function formatUsd(amount: number): string {
+  return "$" + amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/** "2,210 THB" — the currency actually charged (Stripe Checkout shows THB). */
 export function formatThb(amount: number): string {
   return `${amount.toLocaleString("en-US")} THB`;
 }

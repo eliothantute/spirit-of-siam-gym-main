@@ -3,14 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { formatThb, formatWeight, getProductById, MAX_QTY_PER_LINE } from "@/data/products";
+import { formatThb, formatUsd, formatWeight, getProductById, MAX_QTY_PER_LINE } from "@/data/products";
 import { cartWeightG, isDestination, PICKUP_LABEL, quoteShipping, SHIPPING_COUNTRIES } from "@/data/shipping";
-import { selectSubtotalThb, useCartStore } from "@/store/useCartStore";
+import { selectSubtotalThb, selectSubtotalUsd, useCartStore } from "@/store/useCartStore";
 import { useCartHydrated } from "@/store/useCartHydrated";
 
 export default function CartDrawer() {
   const { items, destination: storedDestination, setDestination, isOpen, closeCart, setQuantity, removeItem } = useCartStore();
-  const subtotal = useCartStore(selectSubtotalThb);
+  const subtotal = useCartStore(selectSubtotalUsd); // shown
+  const subtotalThb = useCartStore(selectSubtotalThb); // charged
   const hydrated = useCartHydrated();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,6 +23,7 @@ export default function CartDrawer() {
   const weightG = cartWeightG(lines);
   const quote = destination ? quoteShipping(destination, weightG) : null;
   const shippingThb = quote?.ok ? quote.priceThb : null;
+  const shippingUsd = quote?.ok ? quote.priceUsd : null;
   const canCheckout = !loading && quote?.ok === true;
 
   // Close on Escape, and lock page scroll while open.
@@ -103,7 +105,7 @@ export default function CartDrawer() {
                     <div className="flex flex-1 flex-col gap-1">
                       <div className="flex justify-between gap-3">
                         <p className="font-cond text-sm font-bold uppercase leading-tight tracking-[0.06em]">{product.name}</p>
-                        <p className={`shrink-0 font-cond text-sm font-bold tracking-[0.04em] ${product.limited ? "text-red" : "text-ink"}`}>{formatThb(product.priceThb * item.quantity)}</p>
+                        <p className={`shrink-0 font-cond text-sm font-bold tracking-[0.04em] ${product.limited ? "text-red" : "text-ink"}`}>{formatUsd(Math.round(product.priceUsd * 100 * item.quantity) / 100)}</p>
                       </div>
                       {item.size && <p className="label text-muted">Size {item.size}</p>}
                       <div className="mt-auto flex items-center justify-between">
@@ -111,7 +113,7 @@ export default function CartDrawer() {
                           <button
                             type="button"
                             onClick={() => setQuantity(item.id, item.size, item.quantity - 1)}
-                            className="h-8 w-8 text-muted hover:text-ink"
+                            className="h-10 w-10 text-muted hover:text-ink"
                             aria-label="Decrease quantity"
                           >
                             −
@@ -121,7 +123,7 @@ export default function CartDrawer() {
                             type="button"
                             onClick={() => setQuantity(item.id, item.size, item.quantity + 1)}
                             disabled={item.quantity >= MAX_QTY_PER_LINE}
-                            className="h-8 w-8 text-muted hover:text-ink disabled:opacity-30"
+                            className="h-10 w-10 text-muted hover:text-ink disabled:opacity-30"
                             aria-label="Increase quantity"
                           >
                             +
@@ -130,7 +132,7 @@ export default function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => removeItem(item.id, item.size)}
-                          className="label text-muted underline-offset-4 hover:text-red hover:underline"
+                          className="label -my-3 py-3 text-muted underline-offset-4 hover:text-red hover:underline"
                         >
                           Remove
                         </button>
@@ -170,7 +172,7 @@ export default function CartDrawer() {
               <dl className="mb-5 space-y-1.5 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-muted">Subtotal</dt>
-                  <dd className="tabular-nums">{formatThb(subtotal)}</dd>
+                  <dd className="tabular-nums">{formatUsd(subtotal)}</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-muted">
@@ -180,12 +182,17 @@ export default function CartDrawer() {
                     )}
                   </dt>
                   <dd className="tabular-nums">
-                    {shippingThb === null ? "—" : shippingThb === 0 ? "Free" : formatThb(shippingThb)}
+                    {shippingUsd === null ? "—" : shippingUsd === 0 ? "Free" : formatUsd(shippingUsd)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between border-t border-line pt-3">
                   <dt className="label text-muted">Total</dt>
-                  <dd className="font-cond text-2xl font-bold tracking-[0.04em]">{formatThb(subtotal + (shippingThb ?? 0))}</dd>
+                  <dd className="font-cond text-2xl font-bold tracking-[0.04em]">{formatUsd(Math.round((subtotal + (shippingUsd ?? 0)) * 100) / 100)}</dd>
+                </div>
+                {/* What Stripe will actually charge */}
+                <div className="flex justify-between text-xs text-muted">
+                  <dt>Charged in Thai baht</dt>
+                  <dd className="tabular-nums">{formatThb(subtotalThb + (shippingThb ?? 0))}</dd>
                 </div>
               </dl>
               {quote && !quote.ok && <p className="mb-4 text-sm text-red" role="alert">{quote.error}</p>}

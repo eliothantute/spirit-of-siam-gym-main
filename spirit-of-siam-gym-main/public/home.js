@@ -412,7 +412,40 @@
     syncBookLinks();
   })();
   // ── GLOVE PUNCH ────────────────────────────────────────────────
-  // A mouse click on a link or button: the glove cursor itself punches (the real cursor
+  // Cartoon punch sound, synthesised with the Web Audio API (no audio file).
+  // Same recipe as src/lib/punchSound.ts (shop) — keep them in sync.
+  var punchCtx = null, punchNoise = null;
+  function playPunch() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!punchCtx) punchCtx = new AC();
+      var ctx = punchCtx, t = ctx.currentTime;
+      if (ctx.state === 'suspended') ctx.resume();
+      var out = ctx.createGain(); out.gain.value = 0.35; out.connect(ctx.destination);
+      // 1. bonk: falling sine
+      var bonk = ctx.createOscillator(), bg = ctx.createGain();
+      bonk.type = 'sine'; bonk.frequency.setValueAtTime(220, t); bonk.frequency.exponentialRampToValueAtTime(45, t + 0.14);
+      bg.gain.setValueAtTime(0.0001, t); bg.gain.exponentialRampToValueAtTime(1, t + 0.005); bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      bonk.connect(bg); bg.connect(out); bonk.start(t); bonk.stop(t + 0.24);
+      // 2. slap: band-passed noise burst
+      if (!punchNoise) {
+        var len = Math.floor(ctx.sampleRate * 0.09); punchNoise = ctx.createBuffer(1, len, ctx.sampleRate);
+        var d = punchNoise.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      }
+      var slap = ctx.createBufferSource(), band = ctx.createBiquadFilter(), sg = ctx.createGain();
+      slap.buffer = punchNoise; band.type = 'bandpass'; band.frequency.value = 1600; band.Q.value = 0.9; sg.gain.value = 0.9;
+      slap.connect(band); band.connect(sg); sg.connect(out); slap.start(t);
+      // 3. pow: tiny triangle chirp
+      var pow = ctx.createOscillator(), pg = ctx.createGain();
+      pow.type = 'triangle'; pow.frequency.setValueAtTime(1300, t); pow.frequency.exponentialRampToValueAtTime(380, t + 0.07);
+      pg.gain.setValueAtTime(0.25, t); pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+      pow.connect(pg); pg.connect(out); pow.start(t); pow.stop(t + 0.09);
+    } catch (err) { /* audio is a bonus: never break a click */ }
+  }
+
+  // Any mouse click: the glove cursor itself punches (the real cursor
   // hides for 0.3s while an identical glove in the same spot pulls back and jabs) and a
   // burst pops under it.
   (function () {
@@ -422,8 +455,9 @@
     ['glove-80.png', 'burst.png'].forEach(function (f) { new Image().src = 'images/cursor/' + f; });
     var live = 0;
     document.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || !fine.matches || calm.matches) return;
-      if (!e.target.closest || !e.target.closest(CLICKABLE)) return;
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;   // every click punches
+      playPunch();
+      if (!fine.matches || calm.matches) return;
       var fx = document.createElement('div');
       fx.className = 'punch-fx';
       fx.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
@@ -443,9 +477,10 @@
     var lastType = 'mouse';
     document.addEventListener('pointerdown', function (e) { lastType = e.pointerType || 'mouse'; }, true);
     document.addEventListener('click', function (e) {
-      if (lastType === 'mouse' || e.detail === 0 || calm.matches) return;
-      var el = e.target.closest && e.target.closest(CLICKABLE);
-      if (!el) return;
+      if (lastType === 'mouse' || e.detail === 0) return;
+      playPunch();
+      if (calm.matches) return;
+      var el = e.target.closest && e.target.closest(CLICKABLE);   // may be null: every tap punches
       var fx = document.createElement('div');
       fx.className = 'punch-fx tap';
       fx.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
@@ -453,7 +488,7 @@
       document.body.appendChild(fx);
       setTimeout(function () { fx.remove(); }, 650);
       // A link that leaves the page (WhatsApp, Google Maps...) waits 0.3s so the punch is seen first.
-      var a = el.closest('a[href]');
+      var a = el && el.closest('a[href]');
       if (!a || e.defaultPrevented || a.getAttribute('href').charAt(0) === '#') return;
       e.preventDefault();
       var href = a.href, newTab = a.target === '_blank';

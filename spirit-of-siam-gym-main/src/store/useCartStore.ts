@@ -88,5 +88,10 @@ export const useCartStore = create<CartState>()(
 // Derived values
 export const selectItemCount = (s: CartState) => s.items.reduce((n, i) => n + i.quantity, 0);
 
+/** Display subtotal in USD (summed in cents to avoid float drift). */
+export const selectSubtotalUsd = (s: CartState) =>
+  s.items.reduce((cents, i) => cents + Math.round((getProductById(i.id)?.priceUsd ?? 0) * 100) * i.quantity, 0) / 100;
+
+/** Charged subtotal in THB. */
 export const selectSubtotalThb = (s: CartState) =>
   s.items.reduce((sum, i) => sum + (getProductById(i.id)?.priceThb ?? 0) * i.quantity, 0);

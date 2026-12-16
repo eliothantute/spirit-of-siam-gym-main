@@ -12,7 +12,10 @@ export type ZoneId = "thailand" | "international";
 interface Bracket {
   /** Inclusive upper bound of the bracket, in grams. */
   maxG: number;
+  /** Charged amount. */
   priceThb: number;
+  /** Shown on the site (≈ THB / 32.4, rounded to .99). */
+  priceUsd: number;
 }
 
 interface Zone {
@@ -27,15 +30,15 @@ interface Zone {
 export const ZONES: Record<ZoneId, Zone> = {
   thailand: {
     label: "Free tracked delivery in Thailand",
-    brackets: [{ maxG: Number.POSITIVE_INFINITY, priceThb: 0 }],
+    brackets: [{ maxG: Number.POSITIVE_INFINITY, priceThb: 0, priceUsd: 0 }],
   },
   international: {
     label: "International tracked shipping from Thailand",
     // Coach's grid (16 Dec 2026). Read as: ≤500 g · 500 g–1 kg · 1–2 kg. No rate above 2 kg.
     brackets: [
-      { maxG: 500, priceThb: 900 },
-      { maxG: 1000, priceThb: 1200 },
-      { maxG: 2000, priceThb: 1800 },
+      { maxG: 500, priceThb: 900, priceUsd: 27.99 },
+      { maxG: 1000, priceThb: 1200, priceUsd: 36.99 },
+      { maxG: 2000, priceThb: 1800, priceUsd: 55.99 },
     ],
   },
 };
@@ -78,11 +81,11 @@ export function cartWeightG(items: { id: string; quantity: number }[]): number {
 }
 
 export type ShippingQuote =
-  | { ok: true; label: string; priceThb: number; minDays?: number; maxDays?: number }
+  | { ok: true; label: string; priceThb: number; priceUsd: number; minDays?: number; maxDays?: number }
   | { ok: false; error: string };
 
 export function quoteShipping(destination: Destination, weightG: number): ShippingQuote {
-  if (destination === "pickup") return { ok: true, label: PICKUP_LABEL, priceThb: 0 };
+  if (destination === "pickup") return { ok: true, label: PICKUP_LABEL, priceThb: 0, priceUsd: 0 };
 
   const zone = ZONES[COUNTRY_ZONES[destination]];
   const bracket = zone.brackets.find((b) => weightG <= b.maxG);
@@ -94,5 +97,5 @@ export function quoteShipping(destination: Destination, weightG: number): Shippi
       } to arrange shipping.`,
     };
   }
-  return { ok: true, label: zone.label, priceThb: bracket.priceThb, minDays: zone.minDays, maxDays: zone.maxDays };
+  return { ok: true, label: zone.label, priceThb: bracket.priceThb, priceUsd: bracket.priceUsd, minDays: zone.minDays, maxDays: zone.maxDays };
 }

@@ -10,13 +10,9 @@ import "../globals.css";
 // The gym homepage has its own root layout in (home)/ and keeps its dark look.
 
 const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton" });
-const barlow = Barlow({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-barlow",
-});
-const barlowCondensed = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-barlow-condensed" });
+// Only the weights the shop actually uses (fewer font files to download).
+const barlow = Barlow({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-barlow" });
+const barlowCondensed = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-barlow-condensed" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://spiritofsiamgym.com"),
@@ -44,7 +40,7 @@ export default function ShopRootLayout({ children }: { children: React.ReactNode
               <Image src="/images/logo/spirit-of-siam-logo.webp" alt="" width={36} height={36} className="h-9 w-9" />
               <p className="text-sm text-muted">Spirit of Siam Muay Thai Gym — Chiang Mai, Thailand</p>
             </div>
-            <p className="label text-muted">Prices in THB · Worldwide tracked shipping</p>
+            <p className="label text-muted">Prices in USD · Charged in THB · Worldwide tracked shipping</p>
           </div>
         </footer>
         <CartDrawer />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CATEGORY_LABEL, formatThb, formatWeight, isPurchasable, SIZE_CHART_IMAGES, type Product } from "@/data/products";
+import { CATEGORY_LABEL, formatThb, formatUsd, formatWeight, isPurchasable, SIZE_CHART_IMAGES, type Product } from "@/data/products";
 import { useCartStore } from "@/store/useCartStore";
 import { useFavorites, useFavoritesHydrated } from "@/store/useFavorites";
 import ProductGallery from "./ProductGallery";
@@ -55,7 +55,8 @@ export default function ProductDetail({ product }: { product: Product }) {
         <h1 className="mb-3 font-display text-[clamp(34px,5vw,52px)] uppercase leading-[0.95]">{product.name}</h1>
         {product.priceThb > 0 && (
           <p className={`mb-6 font-cond text-2xl font-bold tracking-[0.04em] ${product.limited ? "text-red" : "text-ink"}`}>
-            {formatThb(product.priceThb)}
+            {formatUsd(product.priceUsd)}
+            <span className="ml-2 align-middle font-sans text-sm font-normal tracking-normal text-muted">≈ {formatThb(product.priceThb)}</span>
           </p>
         )}
         <p className="mb-8 max-w-prose text-[15px] leading-relaxed text-ink-2">{product.description}</p>
@@ -67,7 +68,7 @@ export default function ProductDetail({ product }: { product: Product }) {
                 {sizeError ? "Please choose a size" : size ? `Size: ${size}` : "Size"}
               </span>
               {hasSizeGuide && (
-                <button type="button" onClick={() => setGuideOpen(true)} className="label text-ink underline underline-offset-4 hover:text-red">
+                <button type="button" onClick={() => setGuideOpen(true)} className="label -my-3 py-3 text-ink underline underline-offset-4 hover:text-red">
                   Size guide
                 </button>
               )}
@@ -120,7 +121,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         <ul className="mt-10 space-y-2 border-t border-line pt-6 text-sm text-muted">
           <li>Weight {formatWeight(product.weightG)} · tracked shipping from Thailand, or pick up at the gym</li>
           <li>Shipping calculated by destination and parcel weight. Import duties and taxes not included.</li>
-          <li>Secure payment by card or PromptPay</li>
+          <li>Prices in US dollars. Payment is processed in Thai baht (THB), by card or PromptPay.</li>
         </ul>
       </div>
 

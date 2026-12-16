@@ -58,14 +58,39 @@ body {
   }
 }
 
+/* Shop hero title: one line that exactly fills the available width.
+   In Anton the line "THE ART OF 8 WEAPONS" is 8.41 × its font-size wide; dividing by 8.55
+   leaves a small safety margin. Phones: full container width (16px gutters).
+   sm+: container (max 1200px, 24px gutters) minus the pinned badge (its height ≈ its width) and a 20px gap. */
+.hero-title { font-size: calc((100vw - 32px) / 8.55); }
+@media (min-width: 640px) {
+  .hero-title { font-size: calc((min(100vw, 1200px) - 48px - clamp(64px, 7vw, 96px) - 20px) / 8.55); }
+}
+
+/* Shop hero title: each word rises out of an invisible mask on load (staggered in page.tsx).
+   The outer span clips (inline-block + overflow hidden); the inner span moves. */
+.hero-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.04em; margin-bottom: -0.04em; }
+.hero-word > span { display: inline-block; animation: hero-word-in 0.9s cubic-bezier(0.2, 0.75, 0.15, 1) both; }
+@keyframes hero-word-in { from { transform: translateY(105%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-word > span { animation: none; }
+}
+
+/* Shop hero: red line counting down to the next banner photo (HeroCarousel) */
+@keyframes hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 /* ── GLOVE CURSOR (same as the homepage, see (home)/home.css) ──
-   Links and buttons show the red glove (mouse only); a click throws a punch with
-   a burst — see components/shop/GlovePunch.tsx. */
+   The red glove is the cursor everywhere (mouse only); every click throws a punch
+   with a burst — see components/shop/GlovePunch.tsx. */
 @media (hover: hover) and (pointer: fine) {
-  :is(a[href], button:not(:disabled), select:not(:disabled), [role="button"], label[for]),
-  :is(a[href], button:not(:disabled), select:not(:disabled), [role="button"], label[for]) * {
-    cursor: url(/images/cursor/glove-40.png) 1 12, pointer !important;
-    cursor: -webkit-image-set(url(/images/cursor/glove-40.png) 1x, url(/images/cursor/glove-80.png) 2x) 1 12, pointer !important;
+  html,
+  html * {
+    cursor: url(/images/cursor/glove-40.png) 1 12, auto !important;
+    cursor: -webkit-image-set(url(/images/cursor/glove-40.png) 1x, url(/images/cursor/glove-80.png) 2x) 1 12, auto !important;
+  }
+  /* typing fields keep the text cursor so you can see where you type */
+  :is(input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, [contenteditable="true"]) {
+    cursor: text !important;
   }
   html.punching,
   html.punching * {

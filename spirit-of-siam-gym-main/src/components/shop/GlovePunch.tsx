@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { playPunch } from "@/lib/punchSound";
 
-// Glove punch on click — same effect as the homepage (public/home.js → GLOVE PUNCH).
+// Glove punch on every click, anywhere — same effect as the homepage (public/home.js → GLOVE PUNCH).
 // Mouse: the glove cursor hides for 0.3 s while an identical glove jabs in the same spot,
 // with a burst underneath. Touch: the glove jabs in where the finger tapped.
 // Styles: .punch-fx in app/globals.css. Renders nothing.
 
-const CLICKABLE = ':is(a[href], button:not(:disabled), select:not(:disabled), [role="button"], label[for])';
 const FX_HTML = '<img class="burst" src="/images/cursor/burst.png" alt=""><img class="fist" src="/images/cursor/glove-80.png" alt="">';
 
 export default function GlovePunch() {
@@ -39,8 +39,9 @@ export default function GlovePunch() {
 
     const onPointerDown = (e: PointerEvent) => {
       lastType = e.pointerType || "mouse";
-      if (e.pointerType !== "mouse" || e.button !== 0 || !fine.matches || calm.matches) return;
-      if (!(e.target instanceof Element) || !e.target.closest(CLICKABLE)) return;
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      playPunch(); // cartoon punch sound on every click
+      if (!fine.matches || calm.matches) return;
       const fx = spawn(e.clientX, e.clientY, false);
       live++;
       document.documentElement.classList.add("punching");
@@ -53,8 +54,9 @@ export default function GlovePunch() {
 
     // Touch: runs on click (not touchstart) so scrolling never throws a punch.
     const onClick = (e: MouseEvent) => {
-      if (lastType === "mouse" || e.detail === 0 || calm.matches) return;
-      if (!(e.target instanceof Element) || !e.target.closest(CLICKABLE)) return;
+      if (lastType === "mouse" || e.detail === 0) return;
+      playPunch();
+      if (calm.matches) return;
       const fx = spawn(e.clientX, e.clientY, true);
       later(() => fx.remove(), 650);
     };

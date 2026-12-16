@@ -24,33 +24,35 @@ export default function ShopHeader() {
   const hydrated = useCartHydrated();
   const shown = hydrated ? count : 0;
   const [searchOpen, setSearchOpen] = useState(false); // mobile only
-  const hidden = useHideOnScrollDown() && !searchOpen;
+  const pathname = usePathname();
+  const heroGone = useHeroScrolledPast(pathname);
+  const hidden = heroGone && !searchOpen;
 
+  // Fixed at the top. On /shop the hero scrolls underneath it; once the hero has fully
+  // scrolled away the header slides up out of view, and comes back when you scroll back to the hero.
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-md transition-transform duration-300 focus-within:translate-y-0 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-md transition-transform duration-300 ${
         hidden ? "-translate-y-full" : "translate-y-0"
       }`}
     >
       <div className="mx-auto flex h-[64px] max-w-[1200px] items-center gap-4 px-4 sm:px-6">
         {/* Logo → gym homepage (plain <a>: the homepage has its own root layout, see top of file) */}
-        <a href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Spirit of Siam Muay Thai Gym — home page">
+        <a href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="Spirit of Siam Muay Thai Gym — home page">
           <Image src="/images/logo/spirit-of-siam-logo.webp" alt="" width={40} height={40} className="h-10 w-10" preload />
-          <Image
-            src="/images/logo/spirit-of-siam-typography-dark.webp"
-            alt="Spirit of Siam Muay Thai Gym"
-            width={800}
-            height={144}
-            className="hidden h-[22px] w-auto sm:block"
+          {/* Logotype drawn through a mask so its colour can change: ink, red on hover */}
+          <span
+            className="hidden h-[22px] w-[122px] bg-ink transition-colors duration-200 [mask:url(/images/logo/spirit-of-siam-typography-dark.webp)_center/contain_no-repeat] group-hover:bg-red sm:block"
+            aria-hidden
           />
         </a>
 
         <nav className="ml-2 hidden items-center gap-6 md:flex" aria-label="Shop">
-          <a href="/" className="label text-ink-2 transition-colors hover:text-red">
+          <a href="/" className="label py-3 text-ink-2 transition-colors hover:text-red">
             Home
           </a>
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="label text-ink-2 transition-colors hover:text-red">
+            <Link key={n.href} href={n.href} className="label py-3 text-ink-2 transition-colors hover:text-red">
               {n.label}
             </Link>
           ))}
@@ -138,28 +140,20 @@ function SearchIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-/** true while the user scrolls down (past the header), false as soon as they scroll back up or reach the top. */
-function useHideOnScrollDown(): boolean {
-  const [hidden, setHidden] = useState(false);
+/** true once the /shop hero (#shop-hero) has completely scrolled up under the header. */
+function useHeroScrolledPast(pathname: string): boolean {
+  // Keyed by page, so leaving /shop resets it without a setState in the effect body.
+  const [state, setState] = useState<{ path: string; gone: boolean }>({ path: "", gone: false });
   useEffect(() => {
-    let last = window.scrollY;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const y = window.scrollY;
-      const delta = y - last;
-      if (Math.abs(delta) < 6) return; // ignore jitter / tiny trackpad moves
-      setHidden(delta > 0 && y > 80);
-      last = y;
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-  return hidden;
+    const hero = document.getElementById("shop-hero");
+    if (!hero) return; // pages without a hero: header always shown
+    // The hero counts as gone when no part of it is visible below the 64px header.
+    const io = new IntersectionObserver(
+      ([entry]) => setState({ path: pathname, gone: !entry.isIntersecting && entry.boundingClientRect.top < 0 }),
+      { rootMargin: "-64px 0px 0px 0px" },
+    );
+    io.observe(hero);
+    return () => io.disconnect();
+  }, [pathname]);
+  return state.path === pathname && state.gone;
 }

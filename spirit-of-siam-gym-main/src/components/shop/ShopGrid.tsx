@@ -45,7 +45,7 @@ export default function ShopGrid() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(c.value)}
-                className={`label shrink-0 border px-4 py-2 transition-colors ${
+                className={`label shrink-0 border px-4 py-3 transition-colors ${
                   active ? "border-ink bg-ink text-paper" : "border-line text-ink-2 hover:border-ink"
                 }`}
               >
