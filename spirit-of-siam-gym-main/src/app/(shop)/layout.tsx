@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Anton, Barlow, Barlow_Condensed } from "next/font/google";
 import Image from "next/image";
 import CartDrawer from "@/components/shop/CartDrawer";
+import GlovePunch from "@/components/shop/GlovePunch";
 import ShopHeader from "@/components/shop/ShopHeader";
 import "../globals.css";
 
@@ -47,6 +48,7 @@ export default function ShopRootLayout({ children }: { children: React.ReactNode
           </div>
         </footer>
         <CartDrawer />
+        <GlovePunch />
       </body>
     </html>
   );
