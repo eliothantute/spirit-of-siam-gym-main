@@ -513,8 +513,8 @@ footer { background: var(--black); border-top: 1px solid rgba(196,154,0,0.1); pa
 /* ── GLOVE CURSOR ── links and buttons show the red glove (mouse only);
    a click throws a punch with a burst (see GLOVE PUNCH in the script) */
 @media (hover: hover) and (pointer: fine) {
-  :is(a[href], button:not(:disabled), [role="button"], [onclick], .gitem:not(.blank), .faq-q):not(.soon),
-  :is(a[href], button:not(:disabled), [role="button"], [onclick], .gitem:not(.blank), .faq-q):not(.soon) * {
+  :is(a[href], button:not(:disabled), [role="button"], [onclick], .gitem:not(.blank), .faq-q, .promo-slide[data-href]):not(.soon),
+  :is(a[href], button:not(:disabled), [role="button"], [onclick], .gitem:not(.blank), .faq-q, .promo-slide[data-href]):not(.soon) * {
     cursor: url(/images/cursor/glove-40.png) 1 12, pointer !important;
     cursor: -webkit-image-set(url(/images/cursor/glove-40.png) 1x, url(/images/cursor/glove-80.png) 2x) 1 12, pointer !important;
   }

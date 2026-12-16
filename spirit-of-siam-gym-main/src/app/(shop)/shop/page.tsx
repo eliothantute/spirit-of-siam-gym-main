@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import HeroCarousel from "@/components/shop/HeroCarousel";
+import HeroPin from "@/components/shop/HeroPin";
 import ProductCard from "@/components/shop/ProductCard";
 import ShopGrid from "@/components/shop/ShopGrid";
 import { featuredProducts, formatThb, formatWeight } from "@/data/products";
@@ -59,100 +60,105 @@ const RATE_ROWS = ZONES.international.brackets.map((b, i, all) => ({
 export default function ShopPage() {
   return (
     <>
-      {/* Title + banner */}
-      <section className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6 sm:pt-8">
-        <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
-          <h1 className="font-display text-[clamp(40px,8.4vw,100px)] uppercase leading-[0.9] tracking-[0.005em]">The Art of 8 Weapons</h1>
-          <Image
-            src="/images/logo/art-of-8-badge.webp"
-            alt="The Art of 8 — authentic Muay Thai"
-            width={512}
-            height={522}
-            className="hidden h-[clamp(64px,7vw,96px)] w-auto sm:block"
-          />
+      {/* Title + banner, pinned while the rest of the page slides over it (card stacking) */}
+      <HeroPin>
+        <div className="mx-auto max-w-[1200px] px-4 pt-6 pb-8 sm:px-6 sm:pt-8 sm:pb-12">
+          <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
+            <h1 className="font-display text-[clamp(40px,8.4vw,100px)] uppercase leading-[0.9] tracking-[0.005em]">The Art of 8 Weapons</h1>
+            <Image
+              src="/images/logo/art-of-8-badge.webp"
+              alt="The Art of 8 — authentic Muay Thai"
+              width={512}
+              height={522}
+              className="hidden h-[clamp(64px,7vw,96px)] w-auto sm:block"
+            />
+          </div>
+          <HeroCarousel />
         </div>
-        <HeroCarousel />
-      </section>
+      </HeroPin>
 
-      {/* Limited edition row */}
-      <section id="limited" className="mx-auto max-w-[1200px] px-4 pt-12 sm:px-6 sm:pt-16">
-        <div className="mb-6 flex items-end justify-between gap-4 border-t border-line pt-8 sm:pt-10">
-          <h2 className="section-title">Limited edition</h2>
-          <Link href="/shop#collection" className="label flex items-center gap-1.5 text-ink hover:text-red">
-            See more
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-              <path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-          {featuredProducts.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <div className="mt-12 border-t border-line sm:mt-16" />
-      </div>
-      <ShopGrid />
-
-      {/* Shipping & order info */}
-      <section id="shipping" className="border-t border-line bg-paper">
-        <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 sm:py-16">
-          <h2 className="section-title mb-2">International shipping & order info</h2>
-          <p className="mb-8 text-sm text-muted">Authentic Spirit of Siam Muay Thai gear dispatched directly from Chiang Mai, Thailand.</p>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {SHIPPING_INFO.map((item) => (
-              <li key={item.title} className="border border-line bg-paper-2 p-4">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" className="mb-3" aria-hidden>
-                  <path d={item.icon} />
-                </svg>
-                <h3 className="label mb-2 text-ink">{item.title}</h3>
-                <p className="text-[13px] leading-relaxed text-muted">{item.text}</p>
-              </li>
+      {/* Everything below is one opaque "card" stacked above the pinned hero */}
+      <div className="relative z-10 bg-paper shadow-[0_-24px_48px_-16px_rgba(0,0,0,0.35)]">
+        {/* Limited edition row */}
+        <section id="limited" className="mx-auto max-w-[1200px] px-4 pt-2 sm:px-6 sm:pt-4">
+          <div className="mb-6 flex items-end justify-between gap-4 pt-8 sm:pt-10">
+            <h2 className="section-title">Limited edition</h2>
+            <Link href="/shop#collection" className="label flex items-center gap-1.5 text-ink hover:text-red">
+              See more
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+                <path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+            {featuredProducts.map((p) => (
+              <ProductCard key={p.id} product={p} />
             ))}
-          </ul>
+          </div>
+        </section>
 
-          <div className="mt-10 grid gap-8 lg:grid-cols-2 lg:gap-14">
-            <div>
-              <h3 className="label mb-3 text-ink">International shipping rates</h3>
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="label border-b border-ink text-ink">
-                    <th className="py-2 font-semibold">Parcel weight</th>
-                    <th className="py-2 text-right font-semibold">Estimated shipping cost</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {RATE_ROWS.map((r) => (
-                    <tr key={r.weight} className="border-b border-line">
-                      <td className="py-2.5 text-ink-2">{r.weight}</td>
-                      <td className="py-2.5 text-right font-cond font-bold tracking-[0.04em] tabular-nums">{r.price}</td>
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <div className="mt-12 border-t border-line sm:mt-16" />
+        </div>
+        <ShopGrid />
+
+        {/* Shipping & order info */}
+        <section id="shipping" className="border-t border-line bg-paper">
+          <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 sm:py-16">
+            <h2 className="section-title mb-2">International shipping & order info</h2>
+            <p className="mb-8 text-sm text-muted">Authentic Spirit of Siam Muay Thai gear dispatched directly from Chiang Mai, Thailand.</p>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {SHIPPING_INFO.map((item) => (
+                <li key={item.title} className="border border-line bg-paper-2 p-4">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" className="mb-3" aria-hidden>
+                    <path d={item.icon} />
+                  </svg>
+                  <h3 className="label mb-2 text-ink">{item.title}</h3>
+                  <p className="text-[13px] leading-relaxed text-muted">{item.text}</p>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-10 grid gap-8 lg:grid-cols-2 lg:gap-14">
+              <div>
+                <h3 className="label mb-3 text-ink">International shipping rates</h3>
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="label border-b border-ink text-ink">
+                      <th className="py-2 font-semibold">Parcel weight</th>
+                      <th className="py-2 text-right font-semibold">Estimated shipping cost</th>
                     </tr>
+                  </thead>
+                  <tbody>
+                    {RATE_ROWS.map((r) => (
+                      <tr key={r.weight} className="border-b border-line">
+                        <td className="py-2.5 text-ink-2">{r.weight}</td>
+                        <td className="py-2.5 text-right font-cond font-bold tracking-[0.04em] tabular-nums">{r.price}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-3 text-xs leading-relaxed text-muted">
+                  <strong className="font-semibold text-ink">Free tracked delivery within Thailand</strong> and free pick-up at the gym. International
+                  parcels over {formatWeight(ZONES.international.brackets.at(-1)!.maxG)}: please contact the gym. The exact cost for your cart is shown
+                  before you pay.
+                </p>
+              </div>
+              <div>
+                <h3 className="label mb-3 text-ink">Shipping information</h3>
+                <ul className="space-y-2 text-sm text-ink-2">
+                  {SHIPPING_NOTES.map((n) => (
+                    <li key={n} className="flex gap-2.5">
+                      <span className="mt-[9px] h-1 w-1 shrink-0 bg-red" aria-hidden />
+                      {n}
+                    </li>
                   ))}
-                </tbody>
-              </table>
-              <p className="mt-3 text-xs leading-relaxed text-muted">
-                <strong className="font-semibold text-ink">Free tracked delivery within Thailand</strong> and free pick-up at the gym. International
-                parcels over {formatWeight(ZONES.international.brackets.at(-1)!.maxG)}: please contact the gym. The exact cost for your cart is shown
-                before you pay.
-              </p>
-            </div>
-            <div>
-              <h3 className="label mb-3 text-ink">Shipping information</h3>
-              <ul className="space-y-2 text-sm text-ink-2">
-                {SHIPPING_NOTES.map((n) => (
-                  <li key={n} className="flex gap-2.5">
-                    <span className="mt-[9px] h-1 w-1 shrink-0 bg-red" aria-hidden />
-                    {n}
-                  </li>
-                ))}
-              </ul>
+                </ul>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </>
   );
 }

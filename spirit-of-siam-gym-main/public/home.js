@@ -341,6 +341,8 @@
     if (prev) prev.addEventListener('click', () => step(-1));
     if (next) next.addEventListener('click', () => step(1));
     dots.forEach((d, n) => d.addEventListener('click', () => goTo(n)));
+    // Clicking the shirt opens its shop page (same target as "Buy now").
+    slides.forEach(s => { if (s.dataset.href) s.addEventListener('click', () => { location.href = s.dataset.href; }); });
     document.addEventListener('keydown', e => {
       if (!overlay.classList.contains('open') || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
@@ -416,7 +418,7 @@
   (function () {
     var fine = matchMedia('(hover: hover) and (pointer: fine)');
     var calm = matchMedia('(prefers-reduced-motion: reduce)');
-    var CLICKABLE = ':is(a[href], button:not(:disabled), [role="button"], [onclick], .gitem:not(.blank), .faq-q):not(.soon)';
+    var CLICKABLE = ':is(a[href], button:not(:disabled), [role="button"], [onclick], .gitem:not(.blank), .faq-q, .promo-slide[data-href]):not(.soon)';
     ['glove-80.png', 'burst.png'].forEach(function (f) { new Image().src = 'images/cursor/' + f; });
     var live = 0;
     document.addEventListener('pointerdown', function (e) {

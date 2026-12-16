@@ -7,7 +7,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { selectItemCount, useCartStore } from "@/store/useCartStore";
 import { useCartHydrated } from "@/store/useCartHydrated";
 import { useShopSearch } from "@/store/useShopSearch";
@@ -24,9 +24,14 @@ export default function ShopHeader() {
   const hydrated = useCartHydrated();
   const shown = hydrated ? count : 0;
   const [searchOpen, setSearchOpen] = useState(false); // mobile only
+  const hidden = useHideOnScrollDown() && !searchOpen;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-md">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-md transition-transform duration-300 focus-within:translate-y-0 ${
+        hidden ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       <div className="mx-auto flex h-[64px] max-w-[1200px] items-center gap-4 px-4 sm:px-6">
         {/* Logo → gym homepage (plain <a>: the homepage has its own root layout, see top of file) */}
         <a href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Spirit of Siam Muay Thai Gym — home page">
@@ -131,4 +136,30 @@ function SearchIcon({ size = 20 }: { size?: number }) {
       <path d="m16 16 4.5 4.5" strokeLinecap="round" />
     </svg>
   );
+}
+
+/** true while the user scrolls down (past the header), false as soon as they scroll back up or reach the top. */
+function useHideOnScrollDown(): boolean {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const delta = y - last;
+      if (Math.abs(delta) < 6) return; // ignore jitter / tiny trackpad moves
+      setHidden(delta > 0 && y > 80);
+      last = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return hidden;
 }

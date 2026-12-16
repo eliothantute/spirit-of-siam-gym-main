@@ -20,7 +20,7 @@ export default function HeroCarousel() {
   }, []);
 
   return (
-    <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-ink sm:aspect-[16/9] lg:aspect-[2/1]">
+    <div className="relative aspect-[4/5] max-h-[calc(100svh-150px)] w-full overflow-hidden bg-ink sm:aspect-[16/9] lg:aspect-[2/1] lg:max-h-[calc(100svh-210px)]">
       {IMAGES.map((src, i) => (
         <Image
           key={src}
@@ -28,6 +28,7 @@ export default function HeroCarousel() {
           alt=""
           fill
           sizes="(min-width: 1200px) 1152px, 100vw"
+          quality={90}
           preload={i === 0}
           loading={i === 0 ? undefined : "eager"}
           className={`object-cover transition-opacity duration-1000 ${i === index ? "opacity-100" : "opacity-0"}`}

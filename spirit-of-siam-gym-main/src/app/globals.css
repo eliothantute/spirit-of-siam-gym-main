@@ -31,7 +31,9 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   line-height: 1.55;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden can turn body into a scroll container in some browsers
+     (Safari/iOS), which breaks the sticky hero and the hide-on-scroll header. */
+  overflow-x: clip;
 }
 
 ::selection {
@@ -60,8 +62,8 @@ body {
    Links and buttons show the red glove (mouse only); a click throws a punch with
    a burst — see components/shop/GlovePunch.tsx. */
 @media (hover: hover) and (pointer: fine) {
-  :is(a[href], button:not(:disabled), [role="button"], label[for]),
-  :is(a[href], button:not(:disabled), [role="button"], label[for]) * {
+  :is(a[href], button:not(:disabled), select:not(:disabled), [role="button"], label[for]),
+  :is(a[href], button:not(:disabled), select:not(:disabled), [role="button"], label[for]) * {
     cursor: url(/images/cursor/glove-40.png) 1 12, pointer !important;
     cursor: -webkit-image-set(url(/images/cursor/glove-40.png) 1x, url(/images/cursor/glove-80.png) 2x) 1 12, pointer !important;
   }

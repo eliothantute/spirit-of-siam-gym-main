@@ -7,7 +7,7 @@ import { useEffect } from "react";
 // with a burst underneath. Touch: the glove jabs in where the finger tapped.
 // Styles: .punch-fx in app/globals.css. Renders nothing.
 
-const CLICKABLE = ':is(a[href], button:not(:disabled), [role="button"], label[for])';
+const CLICKABLE = ':is(a[href], button:not(:disabled), select:not(:disabled), [role="button"], label[for])';
 const FX_HTML = '<img class="burst" src="/images/cursor/burst.png" alt=""><img class="fist" src="/images/cursor/glove-80.png" alt="">';
 
 export default function GlovePunch() {
