@@ -63,8 +63,8 @@ export const SHIPPING_COUNTRIES = Object.keys(COUNTRY_ZONES) as CountryCode[];
 /** "pickup" = collect at the gym (free), otherwise a country code. */
 export type Destination = "pickup" | CountryCode;
 
-/** ⚠️ Pending: the gym's contact e-mail, shown to customers whose parcel is over 2 kg. */
-export const GYM_CONTACT_EMAIL = "";
+/** The gym's contact e-mail, shown to customers whose international parcel is over 2 kg. */
+export const GYM_CONTACT_EMAIL = "markslandazuri@gmail.com";
 
 export const PICKUP_LABEL = "Pick up at the gym (Chiang Mai)";
 

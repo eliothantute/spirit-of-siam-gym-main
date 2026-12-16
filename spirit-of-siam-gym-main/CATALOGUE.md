@@ -187,13 +187,12 @@ Conséquences pour le code :
 
 - **Thaïlande** : livraison gratuite, quel que soit le poids.
 - **Retrait à la salle** : maintenu, gratuit.
-- **International > 2 kg** : commande en ligne bloquée, le client contacte le gym (e-mail à venir → `GYM_CONTACT_EMAIL` dans `src/data/shipping.ts`).
+- **International > 2 kg** : commande en ligne bloquée, le client contacte le gym (e-mail : markslandazuri@gmail.com → `GYM_CONTACT_EMAIL` dans `src/data/shipping.ts`).
 - **Spirit Black T-Shirt** : « Fighter Edition » retiré de la description (reste en badge).
 - **Ville du gym** : Chiang Mai (pas Bangkok comme sur la maquette).
 - **Bannière** : texte unique « Wear the Spirit of Siam », images qui défilent seules, sans flèches.
 
 ## À confirmer
 
-1. **E-mail de contact du gym** (commandes > 2 kg).
-2. **Grille internationale** : confirmer la lecture (≤ 500 g = 900 THB, 500 g–1 kg = 1 200 THB).
-3. **Guide des tailles** : shorts → `/images/sizes-chart/shorts-size-chart.webp` (S–3XL alors que les shorts sont vendus S–XL). T-shirts → ancienne image en pouces. Veste → aucun guide.
+1. **Grille internationale** : confirmer la lecture (≤ 500 g = 900 THB, 500 g–1 kg = 1 200 THB).
+2. **Guide des tailles** : shorts → `/images/sizes-chart/shorts-size-chart.webp` (S–3XL alors que les shorts sont vendus S–XL). T-shirts → ancienne image en pouces. Veste → aucun guide.
