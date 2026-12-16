@@ -4,6 +4,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 
 ## Règles de génération
 
+- **Prix affichés en dollars** (`priceUsd`) sur tout le site (boutique, fiches, panier, promo de l'accueil) : taux fixe ≈ 32,4 THB/$ (20,99 $ = 680 THB), arrondi à ,99. **Le paiement reste en THB** (`priceThb`), pour garder PromptPay ; le panier affiche aussi le montant réellement débité en THB.
 - **Prix** en THB entiers (`priceThb`). Ils sont envoyés à Stripe en satangs via `toSatangs()`. Ne jamais faire confiance au prix envoyé par le navigateur.
 - **`id` = `slug`** = nom du dossier dans `public/images/products/`.
 - **Images** : 4 vues par produit, en WebP 1200×1500 (ratio 4:5), chemin `/images/products/<slug>/<slug>-<vue>.webp`. Le type `Product` actuel ne prévoit que `images: { front, back }` : il faut l'étendre avec `modelFront` et `modelBack`.
@@ -15,18 +16,18 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 
 ## Récapitulatif
 
-| # | Nom | Slug | Catégorie | Prix (THB) | Poids | Tailles |
-|---|---|---|---|---|---|---|
-| 1 | Black and Green T-Shirt (Limited Edition) | `black-and-green-shirt-limited-edition` | shirt | 850 | 300 g | S, M, L, XL |
-| 2 | Black and Red T-Shirt | `black-and-red-shirt` | shirt | 680 | 300 g | S, M, L, XL |
-| 3 | Spirit Black T-Shirt | `spirit-black-shirt` | shirt | 680 | 300 g | S, M, L, XL |
-| 4 | Varsity Jacket | `varsity-jacket` | jacket | 2,210 | 1.2 kg | M, L, XL |
-| 5 | Casual Red T-Shirt | `casual-red-shirt` | shirt | 680 | 300 g | S, M, L, XL |
-| 6 | Casual Black T-Shirt | `casual-black-shirt` | shirt | 680 | 300 g | S, M, L, XL |
-| 7 | Spirit Cotton T-Shirt | `spirit-cotton-shirt` | shirt | 680 | 300 g | S, M, L, XL |
-| 8 | Red and White Muay Thai Short | `red-and-white-muay-thai-short` | shorts | 1,700 | 400 g | S, M, L, XL |
-| 9 | Black and Green Muay Thai Short | `black-and-green-muay-thai-short` | shorts | 1,700 | 400 g | S, M, L, XL |
-| 10 | Blue and White Muay Thai Short | `blue-and-white-muay-thai-short` | shorts | 1,700 | 400 g | S, M, L, XL |
+| # | Nom | Slug | Catégorie | Prix affiché (USD) | Prix débité (THB) | Poids | Tailles |
+|---|---|---|---|---|---|---|---|
+| 1 | Black and Green T-Shirt (Limited Edition) | `black-and-green-shirt-limited-edition` | shirt | $25.99 | 850 | 300 g | S, M, L, XL |
+| 2 | Black and Red T-Shirt | `black-and-red-shirt` | shirt | $20.99 | 680 | 300 g | S, M, L, XL |
+| 3 | Spirit Black T-Shirt | `spirit-black-shirt` | shirt | $20.99 | 680 | 300 g | S, M, L, XL |
+| 4 | Varsity Jacket | `varsity-jacket` | jacket | $67.99 | 2,210 | 1.2 kg | M, L, XL |
+| 5 | Casual Red T-Shirt | `casual-red-shirt` | shirt | $20.99 | 680 | 300 g | S, M, L, XL |
+| 6 | Casual Black T-Shirt | `casual-black-shirt` | shirt | $20.99 | 680 | 300 g | S, M, L, XL |
+| 7 | Spirit Cotton T-Shirt | `spirit-cotton-shirt` | shirt | $20.99 | 680 | 300 g | S, M, L, XL |
+| 8 | Red and White Muay Thai Short | `red-and-white-muay-thai-short` | shorts | $51.99 | 1,700 | 400 g | S, M, L, XL |
+| 9 | Black and Green Muay Thai Short | `black-and-green-muay-thai-short` | shorts | $51.99 | 1,700 | 400 g | S, M, L, XL |
+| 10 | Blue and White Muay Thai Short | `blue-and-white-muay-thai-short` | shorts | $51.99 | 1,700 | 400 g | S, M, L, XL |
 
 ## Fiches produit
 
@@ -35,6 +36,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 - **slug** : `black-and-green-shirt-limited-edition`
 - **catégorie** : shirt
 - **priceThb** : 850
+- **priceUsd** : 25.99 (affiché)
 - **weightG** : 300
 - **sizes** : S, M, L, XL
 - **badge** : Limited
@@ -47,6 +49,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 - **slug** : `black-and-red-shirt`
 - **catégorie** : shirt
 - **priceThb** : 680
+- **priceUsd** : 20.99 (affiché)
 - **weightG** : 300
 - **sizes** : S, M, L, XL
 - **images** : `-front`, `-back`, `-model-front`, `-model-back`
@@ -58,6 +61,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 - **slug** : `spirit-black-shirt`
 - **catégorie** : shirt
 - **priceThb** : 680
+- **priceUsd** : 20.99 (affiché)
 - **weightG** : 300
 - **sizes** : S, M, L, XL
 - **images** : `-front`, `-back`, `-model-front`, `-model-back`
@@ -69,6 +73,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 - **slug** : `varsity-jacket`
 - **catégorie** : jacket
 - **priceThb** : 2210
+- **priceUsd** : 67.99 (affiché)
 - **weightG** : 1200
 - **sizes** : M, L, XL
 - **images** : `-front`, `-back`, `-model-front`, `-model-back`
@@ -80,6 +85,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 - **slug** : `casual-red-shirt`
 - **catégorie** : shirt
 - **priceThb** : 680
+- **priceUsd** : 20.99 (affiché)
 - **weightG** : 300
 - **sizes** : S, M, L, XL
 - **images** : `-front`, `-back`, `-model-front`, `-model-back`
@@ -91,6 +97,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 - **slug** : `casual-black-shirt`
 - **catégorie** : shirt
 - **priceThb** : 680
+- **priceUsd** : 20.99 (affiché)
 - **weightG** : 300
 - **sizes** : S, M, L, XL
 - **images** : `-front`, `-back`, `-model-front`, `-model-back`
@@ -102,6 +109,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 - **slug** : `spirit-cotton-shirt`
 - **catégorie** : shirt
 - **priceThb** : 680 (donné en 20,99 US$ ≈ 680 THB)
+- **priceUsd** : 20.99 (affiché)
 - **weightG** : 300
 - **sizes** : S, M, L, XL
 - **images** : `-front`, `-back`, `-model-front`, `-model-back`
@@ -113,6 +121,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 - **slug** : `red-and-white-muay-thai-short`
 - **catégorie** : shorts
 - **priceThb** : 1700
+- **priceUsd** : 51.99 (affiché)
 - **weightG** : 400
 - **sizes** : S, M, L, XL
 - **images** : `-front`, `-back`, `-model-front`, `-model-back`
@@ -124,6 +133,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 - **slug** : `black-and-green-muay-thai-short`
 - **catégorie** : shorts
 - **priceThb** : 1700
+- **priceUsd** : 51.99 (affiché)
 - **weightG** : 400
 - **sizes** : S, M, L, XL
 - **badge** : Limited
@@ -136,6 +146,7 @@ Source de vérité pour générer `src/data/products.ts`. Les prix servent ensui
 - **slug** : `blue-and-white-muay-thai-short`
 - **catégorie** : shorts
 - **priceThb** : 1700
+- **priceUsd** : 51.99 (affiché)
 - **weightG** : 400
 - **sizes** : S, M, L, XL
 - **images** : `-front`, `-back`, `-model-front`, `-model-back`
@@ -162,9 +173,9 @@ Tarif unique pour tous les pays hors Thaïlande, selon le poids total du colis :
 
 | Poids du colis | Frais estimés |
 |---|---|
-| Jusqu'à 500 g | 900 THB |
-| Plus de 500 g – jusqu'à 1 kg | 1 200 THB |
-| Plus de 1 kg – jusqu'à 2 kg | 1 800 THB |
+| Jusqu'à 500 g | 900 THB (27,99 $ affiché) |
+| Plus de 500 g – jusqu'à 1 kg | 1 200 THB (36,99 $ affiché) |
+| Plus de 1 kg – jusqu'à 2 kg | 1 800 THB (55,99 $ affiché) |
 
 Lecture retenue : la grille reçue indiquait « 500 g up to 1 kg : 900 THB » puis « Up to 1 kg : 1,200 THB », interprétée comme ≤ 500 g → 900 et 500 g–1 kg → 1 200 (à confirmer). Au-delà de 2 kg : pas de tarif, la commande en ligne est bloquée avec un message « contact the gym ».
 

@@ -34,6 +34,7 @@ export default function ProductCard({ product, preload = false }: { product: Pro
             alt=""
             fill
             sizes={CARD_SIZES}
+            quality={90}
             preload={preload}
             className="object-cover transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-0"
           />
@@ -43,6 +44,7 @@ export default function ProductCard({ product, preload = false }: { product: Pro
             alt=""
             fill
             sizes={CARD_SIZES}
+            quality={90}
             className="hidden object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100 [@media(hover:hover)]:block"
           />
         </div>

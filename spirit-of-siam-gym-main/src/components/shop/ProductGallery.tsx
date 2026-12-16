@@ -69,6 +69,7 @@ export default function ProductGallery({ name, views }: { name: string; views: G
                 preload={i === 0}
                 loading={i === 0 ? undefined : "eager"}
                 sizes="(min-width: 1152px) 552px, (min-width: 1024px) 50vw, 100vw"
+                quality={90}
                 className="object-cover"
               />
             </div>
@@ -99,7 +100,7 @@ export default function ProductGallery({ name, views }: { name: string; views: G
                 i === index ? "border-ink" : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >
-              <Image src={v.src} alt="" fill sizes="(min-width: 1024px) 130px, 25vw" className="object-cover" />
+              <Image src={v.src} alt="" fill sizes="(min-width: 1024px) 130px, 25vw" quality={90} className="object-cover" />
             </button>
           ))}
         </div>
