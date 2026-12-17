@@ -37,7 +37,7 @@ export interface Product {
   images: ProductImages;
   /** Size guide in cm. If absent, T-shirts fall back to the generic size chart image; other categories show no guide. */
   sizeChart?: SizeChartRow[];
-  /** Path to a .glb model in /public/models. Not used yet: no models exist, so the 3D viewer is not installed. */
+  /** Folder in /public/models holding a baked 3D model (jacket.glb, textures). The product page then opens with a scroll film + 360° explore. */
   model3d?: string;
   /** Shown in the shop but cannot be added to the cart or bought. */
   comingSoon?: boolean;
@@ -135,6 +135,7 @@ export const products: Product[] = [
       "An elegant varsity jacket combining classic athletic style with the identity of Spirit of Siam. Featuring the gym’s name on the front and the iconic “The Art of 8 Weapons” logo on the back. A distinctive design inspired by the tradition and spirit of Muay Thai",
     sizes: ["M", "L", "XL"],
     images: imagesFor("varsity-jacket"),
+    model3d: "/models/varsity-jacket/",
     badge: "Signature Drop",
     featured: true,
   },
