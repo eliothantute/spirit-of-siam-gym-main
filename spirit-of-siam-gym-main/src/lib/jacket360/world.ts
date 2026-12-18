@@ -415,8 +415,6 @@ export function buildWorld(renderer: THREE.WebGLRenderer, opts: { base: string; 
     aoMapIntensity: 0.9,
     roughness: 1,
     metalness: 0,
-    clearcoat: 1,
-    clearcoatRoughness: 0.32,
     sheen: 1,
     sheenRoughness: 0.55,
     sheenColor: new THREE.Color(0.55, 0.55, 0.55),
@@ -427,9 +425,9 @@ export function buildWorld(renderer: THREE.WebGLRenderer, opts: { base: string; 
   const snap = new THREE.MeshStandardMaterial({ color: 0x8f8b82, metalness: 1, roughness: 0.42 });
   const tee = new THREE.MeshPhysicalMaterial({ color: 0xf3eee4, roughness: 0.94, sheen: 0.55, sheenRoughness: 0.75, sheenColor: 0xfff6ea, side: THREE.DoubleSide, envMap: studioEnv, envMapIntensity: 1.2 });
   disposables.push(jm, lining, snap, tee);
-  const grain = tex("leather_rough.webp", { repeat: 1 });
   const fibre = tex("wool_normal.webp", { repeat: 1 });
-  const leatherN = tex("leather_normal.webp", { repeat: 1 });
+  // suede nap: RG = fibre normal, B = brushed-patch mottling (3D/scripts/suede_tex.py)
+  const suedeD = tex("suede_detail.webp", { repeat: 1 });
   const VARYINGS = "varying vec3 vOP; varying vec3 vON; varying vec3 vAX; varying vec3 vAY; varying vec3 vAZ;";
   const passObjectFrame = (s: Shader) => {
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${VARYINGS}`).replace(
@@ -446,6 +444,15 @@ export function buildWorld(renderer: THREE.WebGLRenderer, opts: { base: string; 
       tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x); ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y); tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
       return normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
     }`;
+  // same, for a two-channel normal (z rebuilt) whose blue channel carries a scalar, returned in .w
+  const TRI_S = `vec3 unpackXY(vec3 c) { vec2 v = c.xy * 2. - 1.; return vec3(v, sqrt(max(0., 1. - dot(v, v)))); }
+    vec4 triS(sampler2D t, float sc, vec3 n, vec3 w) {
+      vec3 p = vOP / sc;
+      vec3 a = texture2D(t, p.zy).xyz, b = texture2D(t, p.xz).xyz, c = texture2D(t, p.xy).xyz;
+      vec3 tx = unpackXY(a), ty = unpackXY(b), tz = unpackXY(c);
+      tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x); ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y); tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
+      return vec4(normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z), a.z * w.x + b.z * w.y + c.z * w.z);
+    }`;
   const tame = (s: Shader) => {
     // keep the cream leather and threads from blowing out under the spots
     s.fragmentShader = s.fragmentShader.replace(
@@ -459,28 +466,40 @@ export function buildWorld(renderer: THREE.WebGLRenderer, opts: { base: string; 
   jm.onBeforeCompile = (s: Shader) => {
     tame(s);
     passObjectFrame(s);
-    s.uniforms.uGrain = { value: grain };
-    s.uniforms.uLN = { value: leatherN };
     s.uniforms.uWN = { value: fibre };
+    s.uniforms.uSD = { value: suedeD };
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\n${VARYINGS}\nuniform sampler2D uGrain, uLN, uWN; float gLeather;\n${TRI_N}`)
+      .replace("#include <common>", `#include <common>\n${VARYINGS}\nuniform sampler2D uWN, uSD; float gSuede, gNap;\n${TRI_N}\n${TRI_S}`)
       .replace(
         "#include <normal_fragment_maps>",
         `#include <normal_fragment_maps>
         {
-          float rg = texture2D(roughnessMap, vRoughnessMapUv).g;
-          float lumB = dot(texture2D(map, vMapUv).rgb, vec3(.3, .59, .11));
-          float leather = smoothstep(0.86, 0.7, rg) * smoothstep(0.25, 0.45, lumB); gLeather = leather;
+          // sleeves = cream suede (mask baked into the ORM blue channel), the body = wool
+          float suede = texture2D(roughnessMap, vRoughnessMapUv).b; gSuede = suede; gNap = 0.5;
           vec3 n0 = normalize(vON); vec3 w = pow(abs(n0), vec3(4.)); w /= w.x + w.y + w.z;
-          vec3 nd = mix(triN(uWN, 0.12, n0, w), triN(uLN, 0.3, n0, w), leather);
+          vec3 nd = triN(uWN, 0.12, n0, w);
           vec3 dv = (vAX * (nd.x - n0.x) + vAY * (nd.y - n0.y) + vAZ * (nd.z - n0.z)) * faceDirection;
-          normal = normalize(normal + dv * mix(0.55, 0.9, leather));
-          vec3 pg = vOP / 0.3;
-          float hL = texture2D(uGrain, pg.zy).g * w.x + texture2D(uGrain, pg.xz).g * w.y + texture2D(uGrain, pg.xy).g * w.z;
-          roughnessFactor = mix(roughnessFactor, clamp(roughnessFactor * (0.7 + 0.6 * hL), 0.3, 1.0), leather);
+          normal = normalize(normal + dv * 0.55 * (1. - suede));
+          if (suede > 0.004) {
+            // nap fibres (fine, soft) + brushed patches that shift tone and sheen like real suede
+            vec4 sd = triS(uSD, 0.06, n0, w); gNap = sd.w;
+            vec3 ds = (vAX * (sd.x - n0.x) + vAY * (sd.y - n0.y) + vAZ * (sd.z - n0.z)) * faceDirection;
+            normal = normalize(normal + ds * 0.7 * suede);
+            // suede soaks up light: a touch darker and warmer than smooth leather, patchy where the nap turns
+            diffuseColor.rgb *= mix(vec3(1.), vec3(0.86, 0.84, 0.8) * (0.86 + 0.24 * gNap), suede);
+            roughnessFactor = mix(roughnessFactor, 0.9 + 0.08 * gNap, suede);
+          }
         }`,
       )
-      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat *= gLeather * 0.45;");
+      .replace(
+        "#include <lights_physical_fragment>",
+        `#include <lights_physical_fragment>
+        // suede: weak, diffuse specular and a soft velvety rim (Charlie sheen) instead of a gloss
+        material.specularColor *= 1. - 0.7 * gSuede;
+        material.specularF90 = mix(material.specularF90, 0.3, gSuede);
+        material.sheenRoughness = mix(material.sheenRoughness, 0.5, gSuede);
+        material.sheenColor *= 1. - gSuede * (0.55 - 0.3 * gNap);`,
+      );
   };
   tee.onBeforeCompile = (s: Shader) => {
     passObjectFrame(s);
