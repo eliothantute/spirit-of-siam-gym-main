@@ -7,6 +7,7 @@ import { playPunch } from "@/lib/punchSound";
 // Mouse: the glove cursor hides for 0.3 s while an identical glove jabs in the same spot,
 // with a burst underneath. Touch: the glove jabs in where the finger tapped.
 // Styles: .punch-fx in app/globals.css. Renders nothing.
+// Elements marked data-no-punch (the 3D product film) keep a normal cursor and stay silent.
 
 const FX_HTML = '<img class="burst" src="/images/cursor/burst.png" alt=""><img class="fist" src="/images/cursor/glove-80.png" alt="">';
 
@@ -37,9 +38,11 @@ export default function GlovePunch() {
       return fx;
     };
 
+    const quiet = (t: EventTarget | null) => t instanceof Element && !!t.closest("[data-no-punch]");
+
     const onPointerDown = (e: PointerEvent) => {
       lastType = e.pointerType || "mouse";
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      if (e.pointerType !== "mouse" || e.button !== 0 || quiet(e.target)) return;
       playPunch(); // cartoon punch sound on every click
       if (!fine.matches || calm.matches) return;
       const fx = spawn(e.clientX, e.clientY, false);
@@ -54,7 +57,7 @@ export default function GlovePunch() {
 
     // Touch: runs on click (not touchstart) so scrolling never throws a punch.
     const onClick = (e: MouseEvent) => {
-      if (lastType === "mouse" || e.detail === 0) return;
+      if (lastType === "mouse" || e.detail === 0 || quiet(e.target)) return;
       playPunch();
       if (calm.matches) return;
       const fx = spawn(e.clientX, e.clientY, true);
