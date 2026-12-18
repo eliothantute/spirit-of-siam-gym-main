@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import JacketFilm from "@/components/shop/JacketFilm";
 import ProductDetail from "@/components/shop/ProductDetail";
 import { getProductBySlug, products } from "@/data/products";
 
@@ -30,28 +29,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // read `params`, so the product is resolved inside a Suspense boundary.
 export default function ProductPage({ params }: Props) {
   return (
-    <>
-      {/* Products with a baked 3D model open with a full-screen scroll film (+ 360° explore). */}
-      <Suspense fallback={null}>
-        <ProductFilm params={params} />
-      </Suspense>
-      <section id="details" className="mx-auto max-w-[1200px] scroll-mt-[64px] px-4 py-8 sm:px-6 sm:py-12">
+    <section className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">
         <Link href="/shop" className="label -my-3 mb-3 inline-block py-3 text-muted hover:text-ink">
           ← Back to shop
         </Link>
         <Suspense fallback={<ProductSkeleton />}>
           <Product params={params} />
         </Suspense>
-      </section>
-    </>
+    </section>
   );
-}
-
-async function ProductFilm({ params }: Props) {
-  const { slug } = await params;
-  const product = getProductBySlug(slug);
-  if (!product?.model3d) return null;
-  return <JacketFilm base={product.model3d} name={product.name} detailsHref="#details" />;
 }
 
 async function Product({ params }: Props) {

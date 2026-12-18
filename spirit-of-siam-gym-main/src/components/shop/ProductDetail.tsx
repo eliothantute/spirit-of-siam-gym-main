@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CATEGORY_LABEL, formatThb, formatUsd, formatWeight, isPurchasable, SIZE_CHART_IMAGES, type Product } from "@/data/products";
 import { useCartStore } from "@/store/useCartStore";
 import { useFavorites, useFavoritesHydrated } from "@/store/useFavorites";
+import Jacket360 from "./Jacket360";
 import ProductGallery from "./ProductGallery";
 import SizeGuide from "./SizeGuide";
 
@@ -40,7 +41,7 @@ export default function ProductDetail({ product }: { product: Product }) {
 
   return (
     <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
-      {/* Gallery (4:5). A 3D viewer (React Three Fiber) can be added here when product.model3d is set. */}
+      {/* Gallery (4:5). Products with a baked 3D model also get a "View in 360°" card next to the buy button. */}
       <ProductGallery name={product.name} views={views} />
 
       <div className="flex flex-col">
@@ -117,6 +118,8 @@ export default function ProductDetail({ product }: { product: Product }) {
             </svg>
           </button>
         </div>
+
+        {product.model3d && <Jacket360 base={product.model3d} name={product.name} thumb={product.images.front} />}
 
         <ul className="mt-10 space-y-2 border-t border-line pt-6 text-sm text-muted">
           <li>Weight {formatWeight(product.weightG)} · tracked shipping from Thailand, or pick up at the gym</li>
