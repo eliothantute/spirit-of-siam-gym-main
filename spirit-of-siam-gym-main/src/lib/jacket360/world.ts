@@ -23,7 +23,7 @@ export function createRenderer(canvas: HTMLCanvasElement, lite: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.88;
+  renderer.toneMappingExposure = 1.25; // the bake is true albedo (no sheen lift): expose a touch brighter
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
   return renderer;
@@ -164,7 +164,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer, opts: { base: string; 
     envMap: studioEnv,
   });
   const lining = new THREE.MeshStandardMaterial({ color: 0x06140b, roughness: 0.7 });
-  const snap = new THREE.MeshStandardMaterial({ color: 0x8f8b82, metalness: 1, roughness: 0.42 });
+  const snap = new THREE.MeshPhysicalMaterial({ color: 0xe9e2cf, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2 }); // cream snaps
   disposables.push(jm, lining, snap);
   const fibre = tex("wool_normal.webp", { repeat: 1 });
   // suede nap: RG = fibre normal, B = brushed-patch mottling (3D/scripts/suede_tex.py)
