@@ -17,6 +17,8 @@ export interface ProductImages {
   back: string;
   modelFront: string;
   modelBack: string;
+  /** More views after the four standard ones (e.g. 3D renders of a detail). */
+  extra?: { key: string; src: string; label: string }[];
 }
 
 export interface Product {
@@ -134,7 +136,17 @@ export const products: Product[] = [
     description:
       "An elegant varsity jacket combining classic athletic style with the identity of Spirit of Siam. Featuring the gym’s name on the front and the iconic “The Art of 8 Weapons” logo on the back. A distinctive design inspired by the tradition and spirit of Muay Thai",
     sizes: ["M", "L", "XL"],
-    images: imagesFor("varsity-jacket"),
+    // front, back, three-quarter and detail are Cycles renders of the CLO jacket (3D/scripts/clo_turntable.py catalog)
+    images: {
+      ...imagesFor("varsity-jacket"),
+      // new file names so CDN / image-optimizer caches of the old AI photos are not served
+      front: "/images/products/varsity-jacket/varsity-jacket-front-3d.webp",
+      back: "/images/products/varsity-jacket/varsity-jacket-back-3d.webp",
+      extra: [
+        { key: "three-quarter", src: "/images/products/varsity-jacket/varsity-jacket-three-quarter.webp", label: "Three-quarter" },
+        { key: "detail", src: "/images/products/varsity-jacket/varsity-jacket-detail.webp", label: "Detail: crest and suede sleeve" },
+      ],
+    },
     model3d: "/models/varsity-jacket/",
     badge: "Signature Drop",
     featured: true,

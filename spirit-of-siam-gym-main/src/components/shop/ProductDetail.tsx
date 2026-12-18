@@ -20,6 +20,7 @@ export default function ProductDetail({ product }: { product: Product }) {
     { key: "back", src: product.images.back, label: "Back" },
     { key: "model-front", src: product.images.modelFront, label: "Worn, front" },
     { key: "model-back", src: product.images.modelBack, label: "Worn, back" },
+    ...(product.images.extra ?? []),
   ];
   const purchasable = isPurchasable(product);
   const chartImage = SIZE_CHART_IMAGES[product.category];

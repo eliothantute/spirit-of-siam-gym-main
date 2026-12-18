@@ -88,7 +88,7 @@ export default function ProductGallery({ name, views }: { name: string; views: G
       </div>
 
       {views.length > 1 && (
-        <div className="mt-3 grid grid-cols-4 gap-3">
+        <div className={`mt-3 grid gap-3 ${views.length > 4 ? "grid-cols-6" : "grid-cols-4"}`}>
           {views.map((v, i) => (
             <button
               key={v.key}
