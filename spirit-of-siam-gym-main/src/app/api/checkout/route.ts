@@ -137,6 +137,11 @@ export async function POST(req: Request) {
       // Card + PromptPay only. (stripe-node v23 renamed `payment_method_types` to this.)
       // PromptPay must also be enabled in the Stripe Dashboard, in test AND live mode.
       allowed_payment_method_types: ["card", "promptpay"],
+      // Adaptive Pricing (on in the Dashboard) shows foreign visitors their own currency, but a
+      // Thai account cannot charge a Thai domestic debit card in anything but THB: Stripe declines
+      // it with currency_not_supported. Orders delivered in Thailand or picked up at the gym are
+      // most likely paid with a Thai card, so they always pay in THB.
+      adaptive_pricing: { enabled: destination !== "pickup" && destination !== "TH" },
       line_items,
       ...shippingParams,
       custom_text: customText,
