@@ -1,7 +1,7 @@
 // The black studio of the 360° viewer (viewer.ts): the same set as the product photos and the social ads
 // (3D/scripts/studio_ad.py) — a dark wet floor that mirrors the jacket, light bars all around, soft studio
-// lights — and the varsity jacket. Its geometry and materials come from the Blender scene
-// (3D/varsity-jacket.blend), baked into textures by 3D/scripts/bake_web.py.
+// lights — and the varsity jacket: a CLO garment recoloured to the Spirit of Siam design
+// (3D/scripts/clo_tex.py, exported by clo_web.py + clo_web_tex.py).
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -162,6 +162,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer, opts: { base: string; 
     sheenColor: new THREE.Color(0.55, 0.55, 0.55),
     sheenColorMap: color,
     envMap: studioEnv,
+    side: THREE.DoubleSide, // CLO cloth is a single layer of fabric: the inside shows through the collar
   });
   const lining = new THREE.MeshStandardMaterial({ color: 0x06140b, roughness: 0.7 });
   const snap = new THREE.MeshPhysicalMaterial({ color: 0xe9e2cf, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2 }); // cream snaps

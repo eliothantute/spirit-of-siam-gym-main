@@ -15,8 +15,8 @@ export function createJacketViewer(canvas: HTMLCanvasElement, { base, onReady }:
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
   controls.enablePan = false;
-  controls.minDistance = 1.0;
-  controls.maxDistance = 5.0;
+  controls.minDistance = 0.7;
+  controls.maxDistance = 3.6;
   controls.minPolarAngle = 0.55;
   controls.maxPolarAngle = 1.72; // never below the floor
   controls.rotateSpeed = 0.7;
@@ -29,7 +29,7 @@ export function createJacketViewer(canvas: HTMLCanvasElement, { base, onReady }:
     intro = 0;
   });
   const dir = new THREE.Vector3(Math.sin(-0.5), -0.04, Math.cos(-0.5)).normalize();
-  const dist = () => (camera.aspect >= 1 ? 2.9 : 2.75);
+  const dist = () => (camera.aspect >= 1 ? 2.05 : 1.95); // the CLO jacket is 74 cm tall: it fills ~2/3 of the frame
   camera.position.copy(J).addScaledVector(dir, dist() * 1.3);
 
   let post: Awaited<ReturnType<typeof buildPost>> | null = null;
@@ -39,8 +39,8 @@ export function createJacketViewer(canvas: HTMLCanvasElement, { base, onReady }:
     renderer.setSize(w, h, false);
     post?.setSize(w, h);
     camera.aspect = w / h;
-    // portrait screens keep the jacket whole: widen the vertical field so ~62% of the 16:9 width stays in view
-    camera.fov = camera.aspect >= 1 ? 30 : THREE.MathUtils.radToDeg(2 * Math.atan((Math.tan(THREE.MathUtils.degToRad(30) / 2) * (16 / 9) * 0.62) / camera.aspect));
+    // portrait screens keep the jacket whole: widen the vertical field so ~45% of the 16:9 width stays in view (the jacket plus a margin)
+    camera.fov = camera.aspect >= 1 ? 30 : THREE.MathUtils.radToDeg(2 * Math.atan((Math.tan(THREE.MathUtils.degToRad(30) / 2) * (16 / 9) * 0.45) / camera.aspect));
     camera.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(resize);
