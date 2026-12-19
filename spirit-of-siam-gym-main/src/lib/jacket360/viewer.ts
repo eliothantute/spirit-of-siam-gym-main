@@ -2,7 +2,7 @@
 // The jacket turns slowly on its own until the visitor drags it; wheel / pinch zooms.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { J, buildPost, buildWorld, createRenderer, isLiteDevice } from "./world";
+import { J, LITE_DPR, buildPost, buildWorld, createRenderer, isLiteDevice } from "./world";
 
 export function createJacketViewer(canvas: HTMLCanvasElement, { base, onReady }: { base: string; onReady?: () => void }) {
   const lite = isLiteDevice();
@@ -48,9 +48,28 @@ export function createJacketViewer(canvas: HTMLCanvasElement, { base, onReady }:
 
   const clock = new THREE.Clock();
   let t = 0, loaded = false, disposed = false, running = false;
+  // adaptive resolution: a phone that can't hold ~40 fps renders fewer pixels instead of stuttering,
+  // and climbs back to full sharpness once it keeps up again
+  const dprMax = Math.min(devicePixelRatio, lite ? LITE_DPR : 2);
+  let dpr = dprMax, slow = 0, fast = 0;
+  function adapt(raw: number) {
+    if (t < 1.5) return; // ignore the first frames (shader compilation, texture upload)
+    if (raw > 1 / 40) (slow += raw), (fast = 0);
+    else if (raw < 1 / 55) fast += raw;
+    const next = slow > 0.5 ? Math.max(0.75, dpr - 0.15) : fast > 4 ? Math.min(dprMax, dpr + 0.1) : dpr;
+    if (slow > 0.5 || fast > 4) (slow = 0), (fast = 0);
+    if (next !== dpr) {
+      dpr = next;
+      renderer.setPixelRatio(dpr);
+      post?.composer.setPixelRatio(dpr); // the composer keeps its own copy of the ratio
+      resize();
+    }
+  }
   function frame() {
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const raw = clock.getDelta();
+    const dt = Math.min(raw, 0.05);
     t += dt;
+    adapt(raw);
     if (intro > 0) {
       // glide the camera distance from 1.3x to 1x of the framing, then hand over to the orbit
       intro = Math.max(0, intro - dt / 2.2);

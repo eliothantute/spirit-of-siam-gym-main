@@ -15,13 +15,16 @@ export const J = new THREE.Vector3(0, 1.63, 0);
 /** The jacket hovers ~40 cm above the floor, like in the photos. */
 const FLOOR_Y = J.y - 0.84;
 
+/** Pixel-ratio cap on phones / tablets (the post chain runs at this resolution). */
+export const LITE_DPR = 1.25;
+
 export function isLiteDevice() {
   return matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 820;
 }
 
 export function createRenderer(canvas: HTMLCanvasElement, lite: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? LITE_DPR : 2)); // the viewer lowers it further if frames drop
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.25; // the bake is true albedo (no sheen lift): expose a touch brighter
   renderer.shadowMap.enabled = true;
@@ -84,14 +87,23 @@ export function buildWorld(renderer: THREE.WebGLRenderer, opts: { base: string; 
   // wet floor = a low-res mirror (naturally soft) under a dark gloss layer that dims it, fades it into the
   // dark with distance and lays a soft contact shadow under the hovering jacket
   const mirror = new Reflector(new THREE.PlaneGeometry(40, 40), {
-    textureWidth: lite ? 512 : 1024,
-    textureHeight: lite ? 512 : 1024,
+    textureWidth: lite ? 384 : 1024,
+    textureHeight: lite ? 384 : 1024,
     color: 0x6e6e6e,
     clipBias: 0.003,
   });
   mirror.rotation.x = -Math.PI / 2;
   mirror.position.y = FLOOR_Y;
   scene.add(mirror);
+  if (lite) {
+    // phones: the reflection re-renders the whole scene, so refresh it every other frame (blurred anyway)
+    const drawMirror = mirror.onBeforeRender;
+    let odd = false;
+    mirror.onBeforeRender = (...a: Parameters<typeof drawMirror>) => {
+      odd = !odd;
+      if (odd) drawMirror.apply(mirror, a);
+    };
+  }
   // unlit on purpose: the only gloss on the floor is the (dimmed) mirror, so it never washes out to grey
   const wet = new THREE.MeshBasicMaterial({ color: 0x020203, transparent: true, depthWrite: false });
   wet.onBeforeCompile = (s: Shader) => {
@@ -318,7 +330,7 @@ export async function buildPost(renderer: THREE.WebGLRenderer, scene: THREE.Scen
   }
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.4, 1.0));
   composer.addPass(new OutputPass());
-  composer.addPass(new SMAAPass(1, 1));
+  if (!opts.lite) composer.addPass(new SMAAPass(1, 1)); // phones: their dense screens hide the edges, skip the 3 SMAA passes
   const grade = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uFlash: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
